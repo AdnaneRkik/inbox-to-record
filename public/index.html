@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Inbox to Record: invoices read, checked and held when in doubt | Adnane R. Automations</title>
+  <meta name="description" content="Invoices arrive as messy emails. AI copies out the fields, fixed rules check them, and anything doubtful waits for a person. Try it with a made-up inbox or your own text." />
+  <link rel="canonical" href="https://adnaneautomations.com/demos/inbox-to-record/" />
+  <link rel="icon" type="image/png" href="/assets/favicon.png" />
+  <link rel="stylesheet" href="demo.css?v=1" />
+  <style>
+    .page { max-width: 1180px; } .top__in { max-width: 1180px; }
+    .desk { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 20px; align-items: start; margin-bottom: 20px; }
+    @media (max-width: 900px) { .desk { grid-template-columns: minmax(0, 1fr); } }
+    .desk .panel { margin: 0; }
+    .list { padding: 10px; } .list h2 { padding: 8px 10px 2px; }
+    .item { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; text-align: left; border: 0; background: none; border-radius: 10px; padding: 11px 10px; cursor: pointer; color: var(--ink); }
+    .item:hover { background: var(--bg); } .item[aria-current=true] { background: var(--accent-soft); }
+    .item span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    @media (max-width: 900px) { #items { max-height: 230px; overflow-y: auto; } }
+    .src { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 14px; } .src mark { background: #FFE9A8; color: inherit; }
+    .fields { display: grid; gap: 8px; margin: 0; } .fields label { display: grid; grid-template-columns: 108px 1fr; align-items: center; gap: 10px; font-size: .9rem; color: var(--ink-faint); }
+    .fields input, .fields select { width: 100%; min-width: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 7px 10px; font: inherit; font-size: 1rem; color: var(--ink); }
+    .fields .is-bad input, .fields .is-bad select { border-color: var(--bad); background: var(--bad-soft); }
+    .checks { list-style: none; padding: 0; margin: 18px 0; display: grid; gap: 7px; font-size: .93rem; } .checks li { display: flex; gap: 10px; align-items: baseline; }
+    .checks b { flex: none; width: 46px; font: 400 .74rem/1 var(--mono); color: var(--ok); } .checks .no { color: var(--bad); } .checks .no b { color: var(--bad); }
+    .h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px; } .h h2 { margin: 0; overflow-wrap: anywhere; }
+    .sub { font-size: .95rem; margin: 0 0 8px; }
+    #log { font-size: .92rem; padding-left: 0; list-style: none; margin: 0; } #log li { padding: 7px 0; border-top: 1px solid var(--line); } #log time { font: 400 .8rem var(--mono); color: var(--ink-faint); margin-right: 10px; }
+    #reasonRow input { max-width: 340px; }
+  </style>
+</head>
+<body>
+  <header class="top"><div class="top__in"><a class="top__brand" href="https://adnaneautomations.com/">Adnane R. Automations</a><a class="top__back" href="https://adnaneautomations.com/#demos">← All demos</a></div></header>
+  <main class="page">
+    <span class="tag">Demo with made-up data</span>
+    <h1>Inbox to Record</h1>
+    <p class="lead">Invoices arrive as messy emails. AI copies out the fields, fixed rules check them, and anything doubtful waits for a person. Open one marked "Check" to see why it was stopped.</p>
+
+    <div class="desk">
+      <section class="panel list" aria-label="Inbox"><h2>Inbox</h2><div id="items"></div></section>
+      <section class="panel" id="doc" aria-live="polite"><p class="muted">Loading the sample inbox.</p></section>
+    </div>
+
+    <section class="panel">
+      <h2>Try your own text</h2>
+      <p style="margin-top:0" class="muted">Paste an invoice as plain text, or change one of the samples and see if you can get a bad one through. It is sent to the AI service at Cloudflare to be read. This page does not store it, but please do not paste real invoices.</p>
+      <textarea id="own" maxlength="3000" aria-label="Your text"></textarea>
+      <div class="row" style="margin-top:12px"><button class="btn btn--main" id="read">Read it</button><button class="btn" id="fill">Use a sample with a wrong total</button><span class="muted" id="count">0 of 3000</span></div>
+      <div id="error" class="note note--bad" role="alert" style="margin-top:14px" hidden></div>
+    </section>
+
+    <div class="cols">
+      <section class="panel"><div class="h"><h2>Filed records</h2><button class="btn" id="csv" disabled>Download CSV</button></div><div class="scroll"><table id="filed"></table></div><p class="muted" id="none">Nothing filed yet. Approve a document and it appears here.</p></section>
+      <section class="panel"><h2>Log</h2><ul id="log"></ul></section>
+    </div>
+
+    <section class="panel">
+      <h2>How well it does</h2>
+      <div id="score"></div>
+      <p class="muted" style="margin-bottom:0">The sample inbox shows the AI's saved replies from that test run, unedited. The test documents were written for this demo, so real invoices will score differently.</p>
+    </section>
+
+    <section class="panel">
+      <h2>What this demo does not do</h2>
+      <ul class="plain">
+        <li>It reads text only. Scans and PDFs need a text step first.</li>
+        <li>It expects one invoice per message. When it sees two invoice numbers, it holds the message for a person.</li>
+        <li>It is not connected to a mailbox or accounting system. Filed records disappear when you close the page.</li>
+        <li>The checks catch totals, duplicates, order numbers and changed bank accounts. They would not catch a wrong line description.</li>
+      </ul>
+      <p class="row" style="margin:18px 0 0"><a class="btn btn--main" href="https://adnaneautomations.com/#contact">Ask about your own inbox</a><a class="btn" href="https://github.com/AdnaneRkik/inbox-to-record">Read the code</a></p>
+    </section>
+  </main>
+  <footer class="foot">Built by Adnane Rkik. All companies, invoices and account numbers are made up.</footer>
+  <script type="module">
+    import { runChecks, isReady, ALREADY_FILED, findSupplier, toNumber } from "./checks.js?v=2";
+    const $ = (id) => document.getElementById(id);
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const FIELDS = [["supplier", "Supplier"], ["number", "Invoice no."], ["date", "Date"], ["po", "Order no."], ["account", "Bank account"], ["subtotal", "Subtotal"], ["shipping", "Shipping"], ["tax", "Tax"], ["total", "Total"]];
+    const NUM = new Set(["subtotal", "shipping", "tax", "total"]);
+    const BLANK = { type: "invoice", supplier: null, number: null, date: null, po: null, account: null, currency: null, lines: [], subtotal: null, shipping: null, tax: null, total: null };
+    let docs = [], open = null, own = 0;
+    const filed = [];
+
+    const log = (text) => { const li = el("li"), t = el("time", "", new Date().toLocaleTimeString("en-GB")); li.append(t, text); $("log").prepend(li); };
+    const register = () => ALREADY_FILED.concat(filed.map((f) => ({ supplier: findSupplier(f.supplier)?.name || f.supplier, number: f.number })));
+    const check = (d) => (d.unread ? [{ id: "reply", ok: false, message: "The AI reply could not be read. Type the fields in by hand." }] : []).concat(runChecks(d.record, d.text, { filed: register(), edited: d.edited }));
+    const add = (d) => ({ ...d, unread: !d.record, record: d.record ? structuredClone(d.record) : { ...BLANK }, edited: [], state: null });
+    const pillOf = (d) => d.state === "filed" ? ["ok", "Filed"] : d.state === "rejected" ? ["", "Rejected"] : isReady(check(d)) ? ["ok", "Ready"] : ["warn", "Check"];
+
+    function list() {
+      $("items").textContent = "";
+      docs.forEach((d) => { const b = el("button", "item"), [c, t] = pillOf(d); b.append(el("span", "", d.subject), el("span", "pill" + (c ? " pill--" + c : ""), t)); b.setAttribute("aria-current", d === open); b.onclick = () => { open = d; list(); show(); if (innerWidth <= 900) $("doc").scrollIntoView({ block: "start" }); }; $("items").append(b); });
+    }
+    // marks the values that were found in the text
+    function source(d) {
+      const box = el("pre", "src"), found = [];
+      for (const [f] of FIELDS) {
+        const v = d.record[f]; if (v === null || v === "" || f === "date") continue;
+        if (NUM.has(f)) { for (const m of d.text.matchAll(/\d[\d.,]*/g)) if (Math.abs(toNumber(m[0]) - Math.abs(v)) < 0.005 && v !== 0) found.push([m.index, m.index + m[0].replace(/[.,]+$/, "").length]); }
+        else { const i = d.text.toLowerCase().indexOf(String(v).toLowerCase()); if (i >= 0) found.push([i, i + String(v).length]); }
+      }
+      let at = 0;
+      found.sort((a, b) => a[0] - b[0]).forEach(([a, b]) => { if (a < at) return; box.append(d.text.slice(at, a), el("mark", "", d.text.slice(a, b))); at = b; });
+      box.append(d.text.slice(at));
+      return box;
+    }
+    function show() {
+      const d = open, box = $("doc"); box.textContent = "";
+      const checks = check(d), ready = isReady(checks), [c, t] = pillOf(d), bad = new Set(checks.filter((x) => !x.ok).map((x) => x.field));
+      const h = el("div", "h"); h.append(el("h2", "", d.subject), el("span", "pill" + (c ? " pill--" + c : ""), { Ready: "Ready, all checks passed", Check: "Needs a person" }[t] || t)); box.append(h);
+      const cols = el("div", "cols"), left = el("div"), right = el("div");
+      left.append(el("h3", "sub", "What arrived"), source(d));
+      right.append(el("h3", "sub", "What was read"));
+      const form = el("div", "fields");
+      const type = el("label", bad.has("type") ? "is-bad" : "", "Type"), sel = el("select");
+      [["invoice", "Invoice"], ["credit_note", "Credit note"], ["other", "Something else"]].forEach(([v, n]) => { const o = el("option", "", n); o.value = v; sel.append(o); });
+      sel.value = d.record.type; sel.disabled = !!d.state; sel.onchange = () => edit("type", sel.value, "type"); type.append(sel); form.append(type);
+      FIELDS.forEach(([f, name]) => {
+        const l = el("label", bad.has(f) ? "is-bad" : "", name), i = el("input"); i.type = "text"; i.value = d.record[f] === null ? "" : NUM.has(f) ? d.record[f].toFixed(2) : d.record[f]; i.disabled = !!d.state; i.placeholder = "not found";
+        i.onchange = () => edit(f, NUM.has(f) ? toNumber(i.value) : i.value.trim() || null, name); l.append(i); form.append(l);
+      });
+      right.append(form);
+      if (d.record.lines.length) right.append(el("p", "muted", d.record.lines.length + " line" + (d.record.lines.length > 1 ? "s" : "") + ": " + d.record.lines.map((l) => (l.description || "item") + " " + (l.amount === null ? "" : l.amount.toFixed(2))).join("; ")));
+      cols.append(left, right); box.append(cols);
+      if (d.state) { box.append(el("p", "note", d.state === "filed" ? "Filed. It is in the records below." : "Rejected. Nothing was filed.")); return; }
+      const ul = el("ul", "checks");
+      checks.slice().sort((a, b) => a.ok - b.ok).forEach((x) => { const li = el("li", x.ok ? "" : "no"); li.append(el("b", "", x.ok ? "PASS" : "STOP"), el("span", "", x.message)); ul.append(li); });
+      box.append(ul);
+      const row = el("div", "row"), yes = el("button", "btn btn--main", ready ? "Approve and file" : "File it anyway"), no = el("button", "btn", "Reject");
+      no.onclick = () => { d.state = "rejected"; log(`You rejected "${d.subject}".`); list(); show(); };
+      if (ready) { yes.onclick = () => file(d, ""); row.append(yes, no); }
+      else {
+        const why = el("input"); why.type = "text"; why.placeholder = "Reason, to file it anyway"; why.maxLength = 120; why.setAttribute("aria-label", "Reason"); yes.disabled = true; yes.className = "btn"; why.style.maxWidth = "300px";
+        why.oninput = () => { yes.disabled = why.value.trim().length < 4; }; yes.onclick = () => file(d, why.value.trim()); row.append(no, why, yes);
+        box.append(el("p", "muted", "Correct a field above and the checks run again, reject it, or give a reason to file it as it is."));
+      }
+      box.append(row);
+    }
+    function edit(f, v, name) {
+      const before = open.record[f]; if (before === v) return;
+      open.record[f] = v; open.unread = false; if (!open.edited.includes(f)) open.edited.push(f);
+      log(`You changed ${name.toLowerCase()} in "${open.subject}" from ${before ?? "nothing"} to ${v ?? "nothing"}.`); list(); show();
+    }
+    function file(d, reason) {
+      d.state = "filed"; filed.push({ ...d.record, reason });
+      log(reason ? `You filed "${d.subject}" with failed checks. Reason: ${reason}` : `You filed "${d.subject}".`);
+      const t = $("filed"); t.textContent = ""; $("none").hidden = true; $("csv").disabled = false;
+      const h = el("tr"); ["Supplier", "Invoice", "Date", "Total"].forEach((x) => h.append(el("th", "", x))); t.append(h);
+      filed.forEach((r) => { const tr = el("tr"); [r.supplier, r.number, r.date, r.total === null ? "" : r.total.toFixed(2) + " " + (r.currency || "")].forEach((x) => tr.append(el("td", "", x || ""))); t.append(tr); });
+      list(); show();
+    }
+    $("csv").onclick = () => {
+      // a leading = + - @ would run as a formula in a spreadsheet, so text gets a quote in front
+      const cell = (v) => { let s = v === null || v === undefined ? "" : String(v); if (typeof v === "string" && /^[=+\-@\t]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+      const cols = ["supplier", "number", "date", "po", "account", "currency", "subtotal", "shipping", "tax", "total", "reason"];
+      const a = el("a"); a.href = URL.createObjectURL(new Blob([[cols.join(","), ...filed.map((r) => cols.map((c) => cell(r[c])).join(","))].join("\r\n")], { type: "text/csv" })); a.download = "filed-records.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+    $("own").oninput = () => { $("count").textContent = $("own").value.length + " of 3000"; };
+    $("fill").onclick = () => { const d = docs.find((x) => x.id === "03"); if (d) { $("own").value = d.text; $("own").oninput(); } };
+    $("read").onclick = async () => {
+      const text = $("own").value.trim(), b = $("read"); $("error").hidden = true; b.disabled = true; b.textContent = "Reading";
+      try {
+        const res = await fetch("/api/inbox", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
+        const r = await res.json(); if (!res.ok) throw new Error(r.error);
+        open = add({ id: "own" + ++own, subject: "Your text " + own, text, record: r.record }); docs.unshift(open);
+        log(`AI read "${open.subject}".`); list(); show(); $("doc").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      } catch (e) { $("error").textContent = e instanceof SyntaxError || e instanceof TypeError ? "The demo could not be reached. Please try again in a moment." : e.message; $("error").hidden = false; }
+      b.disabled = false; b.textContent = "Read it";
+    };
+    fetch("samples.json").then((r) => r.json()).then((s) => { docs = s.map(add); open = docs.find((d) => d.id === "03"); log(docs.length + " messages read by AI and checked."); list(); show(); });
+    fetch("score.json").then((r) => r.json()).then((s) => {
+      const ul = el("ul", "plain"); ul.style.marginTop = "0";
+      [`${s.routed} of ${s.documents} documents went the right way: through, or to a person.`, `${s.slipped} of ${s.problems} problem documents slipped through. ${s.heldForNothing} of ${s.documents - s.problems} good ones were held for no reason.`, `${s.fieldsRight} of ${s.fields} fields were read correctly.`].forEach((x) => ul.append(el("li", "", x)));
+      $("score").append(ul);
+      s.misses.forEach((m) => $("score").append(el("p", "muted", `Missed in "${m.subject}": ` + (m.failed.includes("reply") ? "the email held two invoices and the reply could not be read. It was held for a person." : m.wrong.join("; ") + "."))));
+    });
+  </script>
+</body>
+</html>

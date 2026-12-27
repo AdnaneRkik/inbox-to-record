@@ -1,0 +1,13 @@
+{
+  "name": "inbox-to-record",
+  "version": "1.0.0",
+  "description": "Reads invoices from email text, checks them with fixed rules and holds the doubtful ones for a person.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "eval": "node eval/run.mjs",
+    "start": "npx wrangler pages dev public --ai AI"
+  }
+}
