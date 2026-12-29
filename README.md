@@ -22,8 +22,8 @@ This is a public demo. All companies, invoices and account numbers are made up.
 | Supplier | The supplier is not on the list |
 | Duplicate | This supplier's invoice number was filed before |
 | Order | The purchase order is missing, unknown or belongs to someone else |
-| Bank account | The account differs from the one on file |
-| Date | The date is invalid or in the future |
+| Bank account | The account is missing or differs from the one on file |
+| Date | The date does not exist or is in the future |
 
 ## Test results
 

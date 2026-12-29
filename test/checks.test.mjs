@@ -33,6 +33,20 @@ test("invoice numbers are counted, dates are not", () => {
 });
 test("a missing or unknown order number is held", () => { assert.deepEqual(failed({ po: null }), ["order"]); assert.deepEqual(failed({ po: "PO-1" }), ["order"]); });
 test("lines that do not match the subtotal are held", () => assert.deepEqual(failed({ lines: [{ amount: 84 }] }), ["sums"]));
+test("a missing bank account is held", () => {
+  const f = (text) => runChecks({ ...GOOD, account: null }, text, opt).filter((c) => !c.ok).map((c) => c.id), base = TEXT.replace(/TEST-ACC-\d+/g, "");
+  assert.deepEqual(f(base), ["account"]); assert.deepEqual(f(base + " TEST-ACC-9999"), ["account"]); assert.deepEqual(f(base + " old TEST-ACC-1001 new TEST-ACC-9999"), ["account"]);
+  assert.deepEqual(f(base + " TEST-ACC-1001"), []); // the AI missed it, but it is there
+});
+test("shipping counts unless the subtotal already includes it", () => {
+  const T = TEXT + " 10.00 110.00 100.00 410.00 494.00", f = (c) => runChecks({ ...GOOD, ...c }, T, opt).filter((c) => !c.ok).map((c) => c.id);
+  assert.deepEqual(f({ lines: [{ amount: 100 }], subtotal: 100, shipping: 10, tax: 0, total: 100 }), ["sums"]);
+  assert.deepEqual(f({ lines: [{ amount: 100 }], subtotal: 100, shipping: 10, tax: 0, total: 110 }), []);
+  assert.deepEqual(f({ lines: [{ amount: 100 }], subtotal: 110, shipping: 10, tax: 0, total: 110 }), []);
+  assert.deepEqual(f({ lines: [{ amount: 100 }, { amount: 10 }], subtotal: null, shipping: 10, tax: 0, total: 110 }), []);
+});
+test("a day that does not exist is held", () => assert.deepEqual(runChecks({ ...GOOD, date: "2026-02-31" }, TEXT + " 31 February 2026", opt).filter((c) => !c.ok).map((c) => c.id), ["date"]));
+test("a part of a supplier name is not enough", () => assert.deepEqual(failed({ supplier: "Pedal" }), ["supplier"]));
 test("a value typed by a person does not have to be in the text", () => assert.deepEqual(failed({ number: "HP-7777" }, { edited: ["number"] }), []));
 test("the same number from another supplier is not a duplicate", () => assert.ok(!failed({ number: "HP-0988" }, { filed: [{ supplier: "Tarnside Tyres", number: "HP-0988" }] }).includes("duplicate")));
 

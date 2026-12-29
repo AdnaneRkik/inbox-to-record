@@ -40,7 +40,9 @@ export function invoiceNumbers(text) {
 const numbersIn = (text) => (text.match(/\d[\d.,]*/g) || []).map(toNumber);
 const near = (a, b) => Math.abs(a - b) < 0.011;
 const money = (n) => n.toFixed(2);
-export const findSupplier = (name) => { const n = norm(name); return n ? SUPPLIERS.find((s) => n.includes(norm(s.name)) || (n.length > 5 && norm(s.name).includes(n))) : undefined; };
+export const findSupplier = (name) => { const n = norm(name); return SUPPLIERS.find((s) => n.includes(norm(s.name))); };
+// 2026-02-31 has the right form but is not a day
+export const realDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s || "") && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s;
 
 export function runChecks(rec, text, { filed = ALREADY_FILED, today = new Date().toISOString().slice(0, 10), edited = [] } = {}) {
   const out = [];
@@ -69,8 +71,9 @@ export function runChecks(rec, text, { filed = ALREADY_FILED, today = new Date()
   const problems = [];
   if (lines.length && sub !== null && !near(sum, sub) && !near(sum + extra, sub)) problems.push(`the lines add up to ${money(sum)}, the subtotal says ${money(sub)}`);
   if (base !== null && total !== null) {
-    const options = [base + (tax || 0), base + (tax || 0) + extra];
-    if (!options.some((n) => near(n, total))) problems.push(`the parts add up to ${money(options[1])}, the total says ${money(total)}`);
+    const inside = !extra || lines.some((n) => near(n, extra)) || (lines.length > 0 && sub !== null && near(sum + extra, sub)); // shipping is already part of the subtotal
+    const full = base + (tax || 0) + extra;
+    if (!near(full, total) && !(inside && near(full - extra, total))) problems.push(`the parts add up to ${money(full)}, the total says ${money(total)}`);
   }
   if (total !== null) add("sums", !problems.length, problems.length ? "Amounts do not add up: " + problems.join("; ") : base === null ? "Only a total is given, nothing to add up" : "The amounts add up", "total");
 
@@ -84,11 +87,13 @@ export function runChecks(rec, text, { filed = ALREADY_FILED, today = new Date()
   if (!rec.po) add("order", false, "No purchase order number", "po");
   else if (!order) add("order", false, `Purchase order ${rec.po} is not on the open list`, "po");
   else add("order", !supplier || order.supplier === supplier.name, !supplier || order.supplier === supplier.name ? "Purchase order matches the supplier" : `${order.po} belongs to ${order.supplier}`, "po");
-  if (rec.account && supplier) {
-    const same = norm(rec.account) === norm(supplier.account);
-    add("account", same, same ? "Bank account matches the one on file" : "Bank account differs from the one on file. Call the supplier on a known number", "account");
+  if (supplier) {
+    // when the AI returned no account, the text itself has to show the known one and no other
+    const printed = [...new Set((text.match(/TEST-ACC-\d+/gi) || []).map(norm))];
+    const same = rec.account ? norm(rec.account) === norm(supplier.account) : printed.length === 1 && printed[0] === norm(supplier.account);
+    add("account", same, same ? "Bank account matches the one on file" : !rec.account ? (printed.length ? "The document shows a bank account that is not the one on file" : "No bank account was found. Look at the document before paying") : "Bank account differs from the one on file. Call the supplier on a known number", "account");
   }
-  if (rec.date) add("date", /^\d{4}-\d{2}-\d{2}$/.test(rec.date) && rec.date <= today, rec.date > today ? "The invoice date is in the future" : /^\d{4}-\d{2}-\d{2}$/.test(rec.date) ? "The date is valid" : "The date is not in the form YYYY-MM-DD", "date");
+  if (rec.date) add("date", realDate(rec.date) && rec.date <= today, !realDate(rec.date) ? "This is not a real date in the form YYYY-MM-DD" : rec.date > today ? "The invoice date is in the future" : "The date is valid", "date");
   return out;
 }
 export const isReady = (checks) => checks.length > 0 && checks.every((c) => c.ok);
