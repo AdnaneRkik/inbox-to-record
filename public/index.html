@@ -6,8 +6,16 @@
   <title>Inbox to Record: invoices read, checked and held when in doubt | Adnane R. Automations</title>
   <meta name="description" content="Invoices arrive as messy emails. AI copies out the fields, fixed rules check them, and anything doubtful waits for a person. Try it with a made-up inbox or your own text." />
   <link rel="canonical" href="https://adnaneautomations.com/demos/inbox-to-record/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://adnaneautomations.com/demos/inbox-to-record/" />
+  <meta property="og:title" content="Inbox to Record: invoices read, checked and held when in doubt" />
+  <meta property="og:description" content="Invoices arrive as messy emails. AI copies out the fields, fixed rules check them, and anything doubtful waits for a person. Try it with a made-up inbox or your own text." />
+  <meta property="og:image" content="https://adnaneautomations.com/demos/inbox-to-record/share.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/png" href="/assets/favicon.png" />
-  <link rel="stylesheet" href="demo.css?v=1" />
+  <link rel="stylesheet" href="demo.css?v=3" />
   <style>
     .page { max-width: 1180px; } .top__in { max-width: 1180px; }
     .desk { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 20px; align-items: start; margin-bottom: 20px; }
@@ -31,11 +39,12 @@
   </style>
 </head>
 <body>
-  <header class="top"><div class="top__in"><a class="top__brand" href="https://adnaneautomations.com/">Adnane R. Automations</a><a class="top__back" href="https://adnaneautomations.com/#demos">← All demos</a></div></header>
+  <header class="top"><div class="top__in"><a class="top__brand" href="https://adnaneautomations.com/">Adnane R. Automations</a><span class="top__side"><a class="top__back" href="https://adnaneautomations.com/#demos">← All demos</a><a class="btn btn--main top__ask" href="https://adnaneautomations.com/#contact">Contact me</a></span></div></header>
   <main class="page">
     <span class="tag">Demo with made-up data</span>
     <h1>Inbox to Record</h1>
     <p class="lead">Invoices arrive as messy emails. AI copies out the fields, fixed rules check them, and anything doubtful waits for a person. Open one marked "Check" to see why it was stopped.</p>
+    <dl class="facts"><div><dt>Built with</dt><dd>Cloudflare Workers AI and fixed rules</dd></div><div><dt>Useful when</dt><dd>Invoices arrive by email and someone types them in</dd></div><div><dt>Test result</dt><dd>20 of 20 went the right way, no bad invoice got through</dd></div></dl>
 
     <div class="desk">
       <section class="panel list" aria-label="Inbox"><h2>Inbox</h2><div id="items"></div></section>
