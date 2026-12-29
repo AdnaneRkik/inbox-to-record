@@ -83,7 +83,7 @@
   </main>
   <footer class="foot">Built by Adnane Rkik. All companies, invoices and account numbers are made up.</footer>
   <script type="module">
-    import { runChecks, isReady, ALREADY_FILED, findSupplier, toNumber } from "./checks.js?v=2";
+    import { runChecks, isReady, ALREADY_FILED, findSupplier, toNumber } from "./checks.js?v=3";
     const $ = (id) => document.getElementById(id);
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
     const FIELDS = [["supplier", "Supplier"], ["number", "Invoice no."], ["date", "Date"], ["po", "Order no."], ["account", "Bank account"], ["subtotal", "Subtotal"], ["shipping", "Shipping"], ["tax", "Tax"], ["total", "Total"]];
