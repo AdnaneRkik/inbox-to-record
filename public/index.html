@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Inbox to Record: invoices read, checked and held when in doubt | Adnane R. Automations</title>
-  <meta name="description" content="Invoices arrive as messy emails. AI copies out the fields, fixed rules check them, and anything doubtful waits for a person. Try it with a made-up inbox or your own text." />
+  <meta name="description" content="Invoices arrive as messy emails. AI copies out the fields, fixed rules check them, and anything doubtful waits for a person. Try it with a sample inbox or your own text." />
   <link rel="canonical" href="https://adnaneautomations.com/demos/inbox-to-record/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://adnaneautomations.com/demos/inbox-to-record/" />
   <meta property="og:title" content="Inbox to Record: invoices read, checked and held when in doubt" />
-  <meta property="og:description" content="Invoices arrive as messy emails. AI copies out the fields, fixed rules check them, and anything doubtful waits for a person. Try it with a made-up inbox or your own text." />
+  <meta property="og:description" content="Invoices arrive as messy emails. AI copies out the fields, fixed rules check them, and anything doubtful waits for a person. Try it with a sample inbox or your own text." />
   <meta property="og:image" content="https://adnaneautomations.com/demos/inbox-to-record/share.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -39,9 +39,9 @@
   </style>
 </head>
 <body>
-  <header class="top"><div class="top__in"><a class="top__brand" href="https://adnaneautomations.com/">Adnane R. Automations</a><span class="top__side"><a class="top__back" href="https://adnaneautomations.com/#demos">← All demos</a><a class="btn btn--main top__ask" href="https://adnaneautomations.com/#contact">Contact me</a></span></div></header>
+  <header class="top"><div class="top__in"><a class="top__brand" href="https://adnaneautomations.com/">Adnane R. Automations</a><span class="top__side"><a class="top__back" href="https://adnaneautomations.com/work">← All projects</a><a class="btn btn--main top__ask" href="https://adnaneautomations.com/#contact">Contact me</a></span></div></header>
   <main class="page">
-    <span class="tag">Demo with made-up data</span>
+    <span class="tag">Sample data</span>
     <h1>Inbox to Record</h1>
     <p class="lead">Invoices arrive as messy emails. AI copies out the fields, fixed rules check them, and anything doubtful waits for a person. Open one marked "Check" to see why it was stopped.</p>
     <dl class="facts"><div><dt>Built with</dt><dd>Cloudflare Workers AI and fixed rules</dd></div><div><dt>Useful when</dt><dd>Invoices arrive by email and someone types them in</dd></div><div><dt>Test result</dt><dd>20 of 20 went the right way, no bad invoice got through</dd></div></dl>
@@ -67,11 +67,11 @@
     <section class="panel">
       <h2>How well it does</h2>
       <div id="score"></div>
-      <p class="muted" style="margin-bottom:0">The sample inbox shows the AI's saved replies from that test run, unedited. The test documents were written for this demo, so real invoices will score differently.</p>
+      <p class="muted" style="margin-bottom:0">The sample inbox shows the AI's saved replies from that test run, unedited. The documents were written for this test, so real invoices will score differently.</p>
     </section>
 
     <section class="panel">
-      <h2>What this demo does not do</h2>
+      <h2>What it does not do</h2>
       <ul class="plain">
         <li>It reads text only. Scans and PDFs need a text step first.</li>
         <li>It expects one invoice per message. When it sees two invoice numbers, it holds the message for a person.</li>
@@ -81,7 +81,7 @@
       <p class="row" style="margin:18px 0 0"><a class="btn btn--main" href="https://adnaneautomations.com/#contact">Ask about your own inbox</a><a class="btn" href="https://github.com/AdnaneRkik/inbox-to-record">Read the code</a></p>
     </section>
   </main>
-  <footer class="foot">Built by Adnane Rkik. All companies, invoices and account numbers are made up.</footer>
+  <footer class="foot">Built by Adnane Rkik. Example companies and sample invoices.</footer>
   <script type="module">
     import { runChecks, isReady, ALREADY_FILED, findSupplier, toNumber } from "./checks.js?v=3";
     const $ = (id) => document.getElementById(id);
@@ -175,7 +175,7 @@
         const r = await res.json(); if (!res.ok) throw new Error(r.error);
         open = add({ id: "own" + ++own, subject: "Your text " + own, text, record: r.record }); docs.unshift(open);
         log(`AI read "${open.subject}".`); list(); show(); $("doc").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-      } catch (e) { $("error").textContent = e instanceof SyntaxError || e instanceof TypeError ? "The demo could not be reached. Please try again in a moment." : e.message; $("error").hidden = false; }
+      } catch (e) { $("error").textContent = e instanceof SyntaxError || e instanceof TypeError ? "This page could not reach the server. Please try again in a moment." : e.message; $("error").hidden = false; }
       b.disabled = false; b.textContent = "Read it";
     };
     fetch("samples.json").then((r) => r.json()).then((s) => { docs = s.map(add); open = docs.find((d) => d.id === "03"); log(docs.length + " messages read by AI and checked."); list(); show(); });

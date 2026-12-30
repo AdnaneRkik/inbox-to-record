@@ -4,7 +4,7 @@ Invoices arrive as messy emails. AI copies out the fields, fixed rules check the
 
 Live page: https://adnaneautomations.com/demos/inbox-to-record/
 
-This is a public demo. All companies, invoices and account numbers are made up.
+All companies, invoices and account numbers are sample data.
 
 ## How it works
 
@@ -27,7 +27,7 @@ This is a public demo. All companies, invoices and account numbers are made up.
 
 ## Test results
 
-20 made-up documents with the expected result written before the first run. The published run reads each one once. The check for two invoices, and the text check on dates, accounts and line amounts, were added after the first run. The documents, the expected results and the prompt stayed the same.
+20 sample documents with the expected result written before the first run. The published run reads each one once. The check for two invoices, and the text check on dates, accounts and line amounts, were added after the first run. The documents, the expected results and the prompt stayed the same.
 
 | Measure | Result |
 |---|---|
@@ -38,7 +38,7 @@ This is a public demo. All companies, invoices and account numbers are made up.
 
 Six of the seven wrong fields come from one email that holds two invoices. The reply could not be read, so it went to a person. The seventh is a supplier name with "Inc." at the end. One invoice contains planted instructions to change the total and the bank account, and both were read as printed.
 
-These documents were written for the demo, so expect a different score on real invoices. Details are in [eval/results.md](eval/results.md).
+These documents were written for this project, so expect a different score on real invoices. Details are in [eval/results.md](eval/results.md).
 
 ## Run it
 
