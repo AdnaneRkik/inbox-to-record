@@ -1,5 +1,7 @@
 # Inbox to Record
 
+[![Tests](https://github.com/AdnaneRkik/inbox-to-record/actions/workflows/tests.yml/badge.svg)](https://github.com/AdnaneRkik/inbox-to-record/actions/workflows/tests.yml)
+
 Invoices arrive as messy emails. AI copies out the fields, fixed rules check them, and anything doubtful waits for a person.
 
 Live page: https://adnaneautomations.com/demos/inbox-to-record/
