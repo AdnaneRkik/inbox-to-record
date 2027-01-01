@@ -1,5 +1,5 @@
 // Fixed checks on an extracted invoice. No AI here. The same file runs on the server, in the page and in the tests.
-// All companies, orders and account numbers are made up.
+// Sample companies, orders and account numbers.
 export const SUPPLIERS = [
   { name: "Halvorsen Pedals", account: "TEST-ACC-1001" },
   { name: "Tarnside Tyres", account: "TEST-ACC-1002" },
@@ -38,6 +38,9 @@ export function invoiceNumbers(text) {
   return [...found];
 }
 const numbersIn = (text) => (text.match(/\d[\d.,]*/g) || []).map(toNumber);
+const CURRENCY = { EUR: /€|\beur(o|os)?\b/i, USD: /\$|\busd\b|dollar/i, GBP: /£|\bgbp\b/i };
+// Only the three above are set up. Anything else goes to a person, so 900 Swiss francs never become 900 dollars.
+const OTHER_MONEY = /\b(?:CHF|CAD|AUD|NZD|SEK|NOK|DKK|PLN|CZK|HUF|RON|TRY|JPY|CNY|INR|MXN|BRL|ZAR|AED)(?=\s?\d)|(?<=\d\s?)(?:CHF|CAD|AUD|NZD|SEK|NOK|DKK|PLN|CZK|HUF|JPY|CNY|INR|MXN|BRL|ZAR|AED)\b|\b(?:CA|C|AU|A|NZ|HK|MX|R|S)\$|[¥₹₺₽]/;
 const near = (a, b) => Math.abs(a - b) < 0.011;
 const money = (n) => n.toFixed(2);
 export const findSupplier = (name) => { const n = norm(name); return SUPPLIERS.find((s) => n.includes(norm(s.name))); };
@@ -75,7 +78,15 @@ export function runChecks(rec, text, { filed = ALREADY_FILED, today = new Date()
     const full = base + (tax || 0) + extra;
     if (!near(full, total) && !(inside && near(full - extra, total))) problems.push(`the parts add up to ${money(full)}, the total says ${money(total)}`);
   }
-  if (total !== null) add("sums", !problems.length, problems.length ? "Amounts do not add up: " + problems.join("; ") : base === null ? "Only a total is given, nothing to add up" : "The amounts add up", "total");
+  // Only the total was read, but the text shows other amounts: then the parts were missed, and nobody has added them up
+  const others = base === null && total !== null ? (text.match(/[€$£]\s?\d[\d.,]*|\d[\d.,]*\s?€|\d[\d.,]*[.,]\d{2}(?!\d)/g) || []).map(toNumber).filter((n) => !near(n, Math.abs(total))) : [];
+  if (others.length) problems.push("only the total was read, and the document shows more amounts");
+  if (total !== null) add("sums", !problems.length, problems.length ? "Please check the amounts: " + problems.join("; ") : base === null ? "Only a total is given, nothing to add up" : "The amounts add up", "total");
+
+  const seen = Object.keys(CURRENCY).filter((c) => CURRENCY[c].test(text));
+  const other = OTHER_MONEY.exec(text)?.[0];
+  if (other && !edited.includes("currency")) add("currency", false, `The document shows ${other}. Only euro, dollar and pound are set up`, "currency");
+  else if (seen.length) add("currency", seen.includes(rec.currency) || edited.includes("currency"), seen.includes(rec.currency) ? "The currency is in the document" : `The document shows ${seen.join(", ")}, the record says ${rec.currency || "nothing"}`, "currency");
 
   const supplier = findSupplier(rec.supplier);
   add("supplier", !!supplier, supplier ? "Known supplier" : "Supplier is not on the list", "supplier");

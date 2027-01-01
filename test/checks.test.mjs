@@ -66,3 +66,14 @@ test("the API rejects bad input and says when AI is paused", async () => {
   assert.equal((await post(JSON.stringify({ text: TEXT }), { AI: { run: async () => { throw new Error("allowance"); } } })).status, 503);
 });
 test("the page uses the same checks as the server", () => assert.equal(readFileSync("public/checks.js", "utf8"), readFileSync("functions/_lib/inbox/checks.js", "utf8")));
+
+test("whole amounts next to a currency sign count as amounts", () => {
+  const text = "Halvorsen Pedals Invoice HP-2000 3 November 2026 PO-7101 Subtotal €180, VAT €38, Total €242 TEST-ACC-1001", only = { ...GOOD, lines: [], subtotal: null, tax: null, total: 242 };
+  assert.deepEqual(runChecks(only, text, opt).filter((c) => !c.ok).map((c) => c.id), ["sums"]);
+  assert.ok(isReady(runChecks(only, text.replace("Subtotal €180, VAT €38, ", ""), opt)));
+});
+test("a currency that is not set up goes to a person", () => {
+  assert.ok(isReady(runChecks(GOOD, TEXT + " TEST-ACC-1001 TRY OUR NEW PEDALS. Contact: RON", opt)));
+  assert.ok(!isReady(runChecks(GOOD, TEXT + " 484.00 CHF", opt)));
+  for (const money of ["CHF", "CA$", "SEK"]) assert.ok(runChecks({ ...GOOD, currency: "USD" }, `${TEXT} ${money} 484.00`, opt).some((c) => c.id === "currency" && !c.ok), money);
+});

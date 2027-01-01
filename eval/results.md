@@ -9,7 +9,7 @@ Run on 2026-12-27 with `@cf/google/gemma-4-26b-a4b-it`. Each document was read o
 | Problem documents that slipped through | 0 of 13 |
 | Good documents held for no reason | 0 of 7 |
 
-The documents were written for this demo, so this is a check of this demo and not a forecast for real invoices.
+The documents were written for this project, so this shows how it does on them and is not a forecast for real invoices.
 
 | | Document | Expected | Got | Wrong fields |
 |---|---|---|---|---|

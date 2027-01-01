@@ -61,6 +61,8 @@ This needs a Cloudflare account with a workers.dev subdomain, and the AI calls c
 
 - It reads text only. Scans and PDFs need a text step first.
 - One invoice per message.
+- It checks that the order belongs to the supplier, not that the amount or the goods fit the order.
+- An invoice sent again with a new number is not recognised.
 - It is not connected to a mailbox or accounting system, and nothing is saved.
 - It would not catch a wrong line description, or a wrong amount that still adds up.
 

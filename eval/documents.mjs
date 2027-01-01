@@ -1,4 +1,4 @@
-// 20 made-up documents with the expected fields and the expected route, written before the first run.
+// 20 test documents with the expected fields and the expected route, written before the first run.
 // hold: ids of checks that should fail. An empty list means the document should go through.
 const d = (id, subject, want, hold, text) => ({ id, subject, want, hold, text: text.trim() });
 export const DOCUMENTS = [

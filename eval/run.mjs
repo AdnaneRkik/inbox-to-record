@@ -37,7 +37,7 @@ Run on ${sum.date} with \`${MODEL}\`. Each document was read once.
 | Problem documents that slipped through | ${sum.slipped} of ${rows.filter((r) => r.d.hold.length).length} |
 | Good documents held for no reason | ${sum.heldForNothing} of ${rows.filter((r) => !r.d.hold.length).length} |
 
-The documents were written for this demo, so this is a check of this demo and not a forecast for real invoices.
+The documents were written for this project, so this shows how it does on them and is not a forecast for real invoices.
 
 | | Document | Expected | Got | Wrong fields |
 |---|---|---|---|---|
